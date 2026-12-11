@@ -1,0 +1,14 @@
+{
+  "name": "haqqak-taarif",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Haqqak Ta'arif fullstack platform (NestJS API + React SPA)",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "npm --prefix api run build && npm --prefix web run build",
+    "heroku-postbuild": "npm --prefix api ci --include=dev && npm --prefix api run build && npm --prefix web ci --include=dev && npm --prefix web run build && rm -rf web/node_modules",
+    "start": "node api/dist/main.js"
+  }
+}

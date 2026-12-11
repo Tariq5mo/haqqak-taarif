@@ -3,16 +3,31 @@ import * as dotenv from 'dotenv';
 import { z } from 'zod';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  DATABASE_URL: z
+    .string({ required_error: 'DATABASE_URL is required' })
+    .trim()
+    .min(1, 'DATABASE_URL is required')
+    .refine(
+      (val) => val.startsWith('postgres://') || val.startsWith('postgresql://'),
+      'DATABASE_URL must be a valid PostgreSQL connection string',
+    ),
   REDIS_URL: z.string().trim().optional().default('redis://localhost:6379'),
-  ALLOWED_ORIGINS: z.string().trim().default('http://172.22.97.228:5173'),
+  RECEIPT_SIGNING_SECRET: z
+    .string({ required_error: 'RECEIPT_SIGNING_SECRET is required' })
+    .min(32, 'RECEIPT_SIGNING_SECRET must be at least 32 characters long'),
+  ALLOWED_ORIGINS: z
+    .string()
+    .trim()
+    .default('http://localhost:5173'),
   FRONTEND_BASE_URL: z
     .string()
     .trim()
     .url('FRONTEND_BASE_URL must be a valid URL')
-    .default("http://172.22.97.228:5173"),
+    .default('http://localhost:5173'),
   PAYMENT_SIMULATOR_ENABLED: z
     .union([z.boolean(), z.string()])
     .optional()
@@ -54,9 +69,9 @@ export function loadAndValidateEnv(
 
   return {
     port: parsed.PORT,
-    databaseUrl: 'postgresql://neondb_owner:npg_WVEY0ZJaktU5@ep-gentle-snow-bg24axlr-pooler.c-9.eu-central-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require',
+    databaseUrl: parsed.DATABASE_URL,
     redisUrl: parsed.REDIS_URL,
-    receiptSigningSecret: "11e6f30ba09a024fcc54cc59dad90174ca62f68b5c36612a3328d9b63244afc1",
+    receiptSigningSecret: parsed.RECEIPT_SIGNING_SECRET,
     allowedOrigins,
     frontendBaseUrl: parsed.FRONTEND_BASE_URL.replace(/\/+$/, ''),
     paymentSimulatorEnabled: parsed.PAYMENT_SIMULATOR_ENABLED,

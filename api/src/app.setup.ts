@@ -9,6 +9,11 @@ import { EnvConfig } from './config/env';
 export function configureApp(app: INestApplication): EnvConfig {
   const env = app.get<EnvConfig>(ENV_CONFIG);
 
+  if (process.env.DYNO) {
+    const expressApp = app.getHttpAdapter().getInstance();
+    expressApp.set('trust proxy', 1);
+  }
+
   app.use(json({ limit: '100kb' }));
   app.use(urlencoded({ extended: true, limit: '100kb' }));
   app.use(cookieParser());

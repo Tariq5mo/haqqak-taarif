@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { configureApp } from './app.setup';
 import { loadAndValidateEnv } from './config/env';
+import { setupSpaHosting } from './spa.setup';
 
 async function bootstrap(): Promise<void> {
   // Fail-fast env validation before initializing NestJS
@@ -13,10 +14,12 @@ async function bootstrap(): Promise<void> {
   const env = configureApp(app);
 
   app.enableShutdownHooks();
-  await app.listen(3000);
+  await app.init();
+  setupSpaHosting(app);
+  await app.listen(env.port, '0.0.0.0');
 
   const logger = new Logger('Bootstrap');
-  logger.log(`Haqqak Ta'arif API listening on http://localhost:${env.port}`);
+  logger.log(`Haqqak Ta'arif API listening on port ${env.port}`);
 }
 
 bootstrap().catch((err) => {

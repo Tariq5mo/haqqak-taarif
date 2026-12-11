@@ -26,6 +26,9 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
         maxRetriesPerRequest: 1,
         lazyConnect: true,
         retryStrategy: (times: number) => Math.min(times * 500, 5000),
+        ...(this.env.redisUrl.startsWith('rediss://')
+          ? { tls: { rejectUnauthorized: false } }
+          : {}),
       });
 
       this.client.on('error', (err: Error) => {

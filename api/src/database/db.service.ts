@@ -2,19 +2,14 @@ import { Inject, Injectable, OnModuleDestroy } from '@nestjs/common';
 import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 import { ENV_CONFIG } from '../config/config.module';
 import { EnvConfig } from '../config/env';
+import { createPgPoolConfig } from './pg-pool.config';
 
 @Injectable()
 export class DbService implements OnModuleDestroy {
   private readonly pool: Pool;
 
   constructor(@Inject(ENV_CONFIG) private readonly env: EnvConfig) {
-    this.pool = new Pool({
-      connectionString: this.env.databaseUrl,
-      statement_timeout: 5000,
-      max: 20,
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 5000,
-    });
+    this.pool = new Pool(createPgPoolConfig(this.env.databaseUrl, 5000));
   }
 
   async query<T extends QueryResultRow = QueryResultRow>(

@@ -12,10 +12,9 @@ async function bootstrap(): Promise<void> {
 
   const app = await NestFactory.create(AppModule, { bodyParser: false });
   const env = configureApp(app);
+  setupSpaHosting(app);
 
   app.enableShutdownHooks();
-  await app.init();
-  setupSpaHosting(app);
   await app.listen(env.port, '0.0.0.0');
 
   const logger = new Logger('Bootstrap');
